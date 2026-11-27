@@ -171,6 +171,7 @@ class FreehandRasterGeoreferencer:
 
         # create toolbar for this plugin
         self.toolbar = self.iface.addToolBar("Freehand raster georeferencing")
+        self.toolbar.setObjectName("FreehandRasterGeoreferencer_toolbar")
         self.toolbar.addAction(self.actionAddLayer)
         self.toolbar.addAction(self.actionMoveRaster)
         self.toolbar.addAction(self.actionRotateRaster)
