@@ -85,10 +85,11 @@ class ExportGeorefRasterCommand:
                 img.fill(QColor(0, 0, 0, 0))
 
                 painter = QPainter(img)
+                # Antialiasing only smooths the edges of the drawn image;
+                # SmoothPixmapTransform makes the rotated pixels themselves
+                # bilinear instead of nearest-neighbour.
                 painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
-                # painter.setRenderHint(
-                #     QPainter.RenderHint.SmoothPixmapTransform, True
-                # )
+                painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
 
                 rect = QRectF(
                     QPointF(-layer.image.width() / 2.0, -layer.image.height() / 2.0),

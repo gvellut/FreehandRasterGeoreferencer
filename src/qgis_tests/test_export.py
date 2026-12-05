@@ -65,3 +65,28 @@ def test_failed_image_write_is_reported(
     levels = [level for _widget, level, _duration in iface.widgets]
     assert levels == [Qgis.MessageLevel.Critical]
     assert not (tmp_path / world_file_name).exists()
+
+
+def test_rotated_export_resamples_smoothly(qgis_application, tmp_path):
+    size = 64
+    layer = rotated_layer(checkerboard(size, 8), 30)
+    path = tmp_path / "rotated.png"
+
+    ExportGeorefRasterCommand(Interface()).export_georef_raster(
+        layer, str(path), False, False
+    )
+
+    exported = QImage(str(path))
+    assert not exported.isNull()
+    # Sample the middle of the output, well inside the rotated image, so the
+    # transparent corners and the antialiased outer edge are excluded.
+    cx, cy = exported.width() // 2, exported.height() // 2
+    half = size // 4
+    greys = {
+        exported.pixelColor(x, y).red()
+        for y in range(cy - half, cy + half)
+        for x in range(cx - half, cx + half)
+    }
+    # Nearest-neighbour sampling only produces the checkerboard's own black and
+    # white; smooth sampling blends the cell edges into intermediate greys.
+    assert greys - {0, 255}
