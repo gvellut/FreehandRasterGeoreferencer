@@ -122,9 +122,14 @@ class ExportGeorefRasterCommand:
                     writer.setCompression(1)
                     writer.setFormat(b"TIFF")
                     writer.setFileName(raster_path)
-                    writer.write(img)
-                else:
-                    img.save(raster_path, raster_format)
+                    # Qt's TIFF support is an optional image format plugin
+                    # that some QGIS builds lack, so the write can fail.
+                    if not writer.write(img):
+                        raise OSError(
+                            f"Could not write {raster_path}: {writer.errorString()}"
+                        )
+                elif not img.save(raster_path, raster_format):
+                    raise OSError(f"Could not write {raster_path} as {raster_format}")
 
             world_file_path = base_raster_file_path + "."
             if raster_format == "jpg":
